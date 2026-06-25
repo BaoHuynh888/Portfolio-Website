@@ -43,7 +43,7 @@ const Footer = () => {
           transition={{ duration: 0.5, delay: 0.4 }}
           className="border-t border-gray-800 pt-8 mt-8 flex flex-col md:flex-row justify-between items-center"
         >
-          <p className="text-sm text-gray-400 mb-4 md:mb-0">&copy; {currentYear} Bao Huynh. All rights reserved.</p>
+          <p className="text-sm text-gray-400 mb-4 md:mb-0">&copy; 2025-2026 Bao Huynh. All rights reserved.</p>
           <SocialLinks />
         </motion.div>
       </div>
