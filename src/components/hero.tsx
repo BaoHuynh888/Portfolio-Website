@@ -70,8 +70,8 @@ const Hero = () => {
           transition={{ duration: 1, ease: EASE, delay: 1.05 }}
           className="mt-8 max-w-xl text-lg leading-relaxed text-muted"
         >
-          I'm {profile.name}, a full-stack engineer with a CS & Business degree from UC Riverside. Lately I've been building
-          AI tools that turn stacks of scanned paperwork into neatly filed folders.
+          I'm {profile.name}, a full-stack engineer (B.S. Computer Science, UC Riverside) building production web tools for aerospace
+          manufacturing, including RouteWise and a Gemini pipeline that cut ~15 hours a week of paperwork sorting.
         </motion.p>
 
         <motion.div

@@ -42,13 +42,13 @@ const About = () => {
           <div className="flex flex-col">
             <Reveal className="space-y-5 text-lg leading-relaxed text-muted md:text-xl">
               <p>
-                <span className="text-ink">I'm {profile.name}</span>, a software engineer in Los Angeles. I graduated from UC Riverside with a
-                degree in Computer Science with Business Applications, and I'm looking for a team where I can keep growing through
-                real, hands-on work.
+                <span className="text-ink">I'm {profile.name}</span>, a software engineer in Los Angeles focused on full-stack web apps,
+                internal tools and automation. I graduated from UC Riverside in June 2026 with a B.S. in Computer Science with Business
+                Applications.
               </p>
               <p>
-                My work spans UX/UI design, front-end development and full-stack engineering. I care most about software that removes
-                tedious work for the people using it.
+                At Vinaco Precision Machining I write the shop's internal software and also lead production on the floor, machining
+                aerospace parts to ±0.001". Running the machines is where my software's requirements come from.
               </p>
             </Reveal>
 
@@ -59,7 +59,7 @@ const About = () => {
               <div>
                 <p className="font-medium text-ink">{education.school}</p>
                 <p className="mt-0.5 text-sm text-muted">
-                  {education.degree} · {education.period}
+                  {education.degree} · Graduated {education.period}
                 </p>
               </div>
             </Reveal>
@@ -69,7 +69,7 @@ const About = () => {
               initial="hidden"
               whileInView="show"
               viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-              className="mt-8 grid gap-6 sm:grid-cols-3"
+              className="mt-8 grid grid-cols-2 gap-6 lg:grid-cols-4"
             >
               {Object.entries(skills).map(([group, items]) => (
                 <motion.div key={group} variants={rise}>

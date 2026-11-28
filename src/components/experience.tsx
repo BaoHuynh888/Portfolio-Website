@@ -20,7 +20,7 @@ const Experience = () => {
     <section id="experience" className="relative px-6 py-28 md:py-36">
       <div className="mx-auto max-w-6xl">
         <SectionHeading index="02" eyebrow="Experience" title={<>Where I've <span className="font-serif font-normal italic text-accent-hi">been</span></>}>
-          Hands-on production work and a CS degree: I write software for the people actually doing the job.
+          I build the shop's software and run the machines it's built for, so the requirements come straight from the floor.
         </SectionHeading>
 
         <ol ref={list} className="relative ml-2 md:ml-[calc(25%+1rem)]">

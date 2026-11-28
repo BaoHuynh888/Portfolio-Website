@@ -42,11 +42,11 @@ function FeaturedProject() {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-10% 0px" }}
-          className="grid content-end gap-px overflow-hidden rounded-2xl border border-line bg-line"
+          className="grid gap-px self-end overflow-hidden rounded-2xl border border-line bg-line"
         >
           {featured.points.map((p) => (
             <motion.div key={p.label} variants={rise} className="flex items-baseline gap-5 bg-surface px-5 py-5">
-              <dt className="w-28 shrink-0 whitespace-nowrap font-mono text-3xl font-semibold tracking-tight text-ink">{p.value}</dt>
+              <dt className="w-36 shrink-0 whitespace-nowrap font-mono text-3xl font-semibold tracking-tight text-ink">{p.value}</dt>
               <dd className="text-sm leading-snug text-muted">{p.label}</dd>
             </motion.div>
           ))}
@@ -100,14 +100,17 @@ function ProjectCard({ project, wide }: { project: Project; wide?: boolean }) {
           alt={`${project.title} screenshot`}
           loading="lazy"
           className={`absolute inset-0 h-full w-full transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05] ${
-            project.contain ? "object-contain p-14" : "object-cover object-top"
+            project.fit === "icon" ? "object-contain p-14" : project.fit === "contain" ? "object-contain" : "object-cover object-left-top"
           }`}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-surface/60 via-transparent to-transparent" aria-hidden="true" />
       </div>
 
       <div className="flex flex-1 flex-col p-6 sm:p-7">
-        <h3 className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">{project.title}</h3>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h3 className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">{project.title}</h3>
+          {project.period && <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-dim">{project.period}</span>}
+        </div>
         <p className="mt-3 text-[15px] leading-relaxed text-muted">{project.description}</p>
         <ul className="mt-5 flex flex-wrap gap-1.5">
           {project.stack.map((s) => (
@@ -149,7 +152,7 @@ const Portfolio = () => (
   <section id="work" className="relative px-6 py-28 md:py-36">
     <div className="mx-auto max-w-6xl">
       <SectionHeading index="01" eyebrow="Selected work" title={<>Things I've <span className="font-serif font-normal italic text-accent-hi">shipped</span></>}>
-        From an AI document pipeline used on a shop floor to full-stack apps built to learn the craft.
+        Production tools running on an aerospace shop floor, plus the full-stack projects that got me there.
       </SectionHeading>
 
       <FeaturedProject />
