@@ -166,6 +166,15 @@ export function railStep(s: PipelineState): number {
   }
 }
 
+/** Non-blocking flags for the summary card: document types worth a second look. */
+export function notableFiles(files: Pick<FileCard, 'category' | 'filename'>[]): string[] {
+  const out: string[] = [];
+  if (files.some((f) => f.category === 'Non_Conformance_Reports')) out.push('Non-conformance report included');
+  const unc = files.filter((f) => f.category === 'Unclassified_Doc').length;
+  if (unc) out.push(`${unc} unclassified document${unc === 1 ? '' : 's'}`);
+  return out;
+}
+
 /** A demo run of the whole pipeline: the same script as the tool's "Watch a preview", with fictional data. */
 export function previewScript(): { at: number; event: PipelineEvent }[] {
   const po = 'P010428';
@@ -180,7 +189,7 @@ export function previewScript(): { at: number; event: PipelineEvent }[] {
     { id: 'p7', filename: `${base}Non_Conformance_Reports.pdf`, category: 'Non_Conformance_Reports', pages: [15] },
     { id: 'p8', filename: `${base}Shipping_Pack_List.pdf`, category: 'Shipping_Pack_List', pages: [16, 17, 18] },
   ];
-  const route = ['Shared Drive', 'Customers', 'Northwind Aerospace', 'Purchase Orders', po, `${po} - Line 02, 4471020-2`];
+  const route = ['Sample Shop Drive', 'Customers', 'Northwind Aerospace', 'Purchase Orders', po, `${po} - Line 02, 4471020-2`];
   const out: { at: number; event: PipelineEvent }[] = [];
   let t = 0;
   const at = (dt: number, event: PipelineEvent) => { t += dt; out.push({ at: t, event }); };
