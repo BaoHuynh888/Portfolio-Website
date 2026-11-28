@@ -1,43 +1,26 @@
-"use client"
+import { socials } from "../data/content"
+import { GitHubIcon, InstagramIcon, LinkedInIcon } from "./ui/icons"
 
-import { motion } from "framer-motion"
-import { GitlabIcon as GitHub, Linkedin, Instagram } from "lucide-react"
-import type React from "react"
+const socialIcon = { github: GitHubIcon, linkedin: LinkedInIcon, instagram: InstagramIcon }
 
-interface SocialLinkProps {
-  href: string
-  icon: React.ReactNode
-  label: string
-}
-
-const SocialLink: React.FC<SocialLinkProps> = ({ href, icon, label }) => (
-  <motion.a
-    href={href}
-    target="_blank"
-    rel="noopener noreferrer"
-    whileHover={{ scale: 1.2 }}
-    whileTap={{ scale: 0.9 }}
-    className="text-gray-400 hover:text-white transition-colors duration-200"
-  >
-    <span className="sr-only">{label}</span>
-    {icon}
-  </motion.a>
+const SocialLinks = ({ className = "" }: { className?: string }) => (
+  <div className={`flex items-center gap-1 ${className}`}>
+    {socials.map(({ label, href, icon }) => {
+      const Icon = socialIcon[icon]
+      return (
+        <a
+          key={href}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={label}
+          className="grid h-11 w-11 place-items-center rounded-full text-muted transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/5 hover:text-ink"
+        >
+          <Icon size={18} />
+        </a>
+      )
+    })}
+  </div>
 )
-
-const SocialLinks: React.FC<{ className?: string }> = ({ className }) => {
-  const socialLinks = [
-    { href: "https://github.com/BaoHuynh888", icon: <GitHub size={24} />, label: "GitHub" },
-    { href: "https://www.linkedin.com/in/bao-huynh-18a4362b0", icon: <Linkedin size={24} />, label: "LinkedIn" },
-    { href: "https://www.instagram.com/_baowow._/", icon: <Instagram size={24} />, label: "Instagram" },
-  ]
-
-  return (
-    <div className={`flex space-x-4 ${className}`}>
-      {socialLinks.map((link) => (
-        <SocialLink key={link.href} {...link} />
-      ))}
-    </div>
-  )
-}
 
 export default SocialLinks

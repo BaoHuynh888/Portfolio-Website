@@ -1,348 +1,173 @@
-"use client"
+import { useRef } from "react"
+import { motion, useScroll, useTransform } from "framer-motion"
+import { ArrowUpRight, Sparkles } from "lucide-react"
+import { featured, projects, type Project } from "../data/content"
+import PoPreview from "./po-preview/PoPreview"
+import { GitHubIcon } from "./ui/icons"
+import { Reveal, SectionHeading } from "./ui/motion"
+import { EASE, rise, stagger, trackSpotlight } from "./ui/motion-tokens"
 
-import { motion } from "framer-motion"
-import { Code, ExternalLink } from "lucide-react"
-import KeyneticPhotoLight from "../images/KeyneticPhotoLight.png"
-import TalkifyPhoto from "../images/TalkifyPhoto.png"
-import AirbnbClonePhoto from "../images/AirbnbClonePhoto.png"
-import RedditIconPhoto from "../images/RedditIconPhoto.png"
-import PersonalPortfolioPhoto2023 from "../images/PersonalPortfolioPhoto2023.png"
+// ─── Featured: PO Folder Splitter with its live preview ─────────────────────────
 
-// ─── Experience Data ───────────────────────────────────────────────────────────
-
-const experiences = [
-  {
-    id: 1,
-    role: "Manufacturing Technician",
-    company: "Contract / On-Call",
-    period: "March 2026 – Present",
-    bullets: [
-      "Learned hands-on operation of core aerospace manufacturing equipment and components across multiple production lines.",
-      "Operated and maintained production equipment, diagnosing mechanical and operational issues under time pressure to minimize downtime.",
-      "Functioned as a lead technician with first point of contact for complex equipment failures that junior staff escalated, and responsible for training new hires on machinery operation and safety protocols.",
-      "Developed systematic troubleshooting approaches that reduced repeat incidents and improved line efficiency.",
-      "Adapted quickly between different client sites and production environments, maintaining consistent output quality across varying setups.",
-    ],
-  },
-]
-
-// ─── Project Data ─────────────────────────────────────────────────────────────
-
-const projects = [
-  {
-    id: 1,
-    title: "Keynetic",
-    description:
-      "A prototype B2C e-commerce web app simulating a storefront for mechanical keyboards. Built to practice full-stack web development.",
-    image: KeyneticPhotoLight,
-    skills: ["JSX", "React.js", "Node.js", "Vite", "Vercel"],
-    codeUrl: "https://github.com/BaoHuynh888/KeyneticWebsite",
-    liveUrl: "https://bao-huynh888-keynetic-website.vercel.app",
-  },
-  {
-    id: 2,
-    title: "Talkify",
-    description:
-      "A full-stack real-time chat app featuring user authentication and live messaging. Designed with modern security and scalable backend tools.",
-    image: TalkifyPhoto,
-    skills: ["TypeScript", "Socket.io", "MongoDB", "React.js", "REST", "JWT", "BCrypt"],
-    codeUrl: "https://github.com/wikkiboi/talkify-app",
-    liveUrl: null,
-  },
-  {
-    id: 3,
-    title: "Airbnb Clone",
-    description:
-      "A full-stack clone of Airbnb with property listings, bookings, and user authentication. Mimics core features of the original platform.",
-    image: AirbnbClonePhoto,
-    skills: ["JSX", "MongoDB", "React.js", "Tailwind CSS", "Express.js", "JWT"],
-    codeUrl: "https://github.com/BaoHuynh888/Booking-App",
-    liveUrl: null,
-  },
-  {
-    id: 4,
-    title: "Reddit Web Crawler",
-    description:
-      "A Python-based crawler that scrapes the r/ucr subreddit, collecting post and comment data for offline analysis and indexing.",
-    image: RedditIconPhoto,
-    skills: ["Python", "BeautifulSoup", "PRAW", "Flask", "PyLucene"],
-    codeUrl: "https://github.com/Bao-Huynh888/CS172-Project",
-    liveUrl: null,
-  },
-  {
-    id: 5,
-    title: "Personal Portfolio Website 2023",
-    description:
-      "An early portfolio site built using HTML, CSS, and JavaScript to showcase projects and demonstrate frontend skills.",
-    image: PersonalPortfolioPhoto2023,
-    skills: ["HTML/CSS", "JavaScript"],
-    codeUrl: "https://github.com/BaoHuynh888/Personal-Portfolio",
-    liveUrl: null,
-  },
-]
-
-// ─── Experience Section ────────────────────────────────────────────────────────
-
-const Experience = () => {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.15, delayChildren: 0.2 },
-    },
-  }
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { type: "spring" as const, stiffness: 90, damping: 22 },
-    },
-  }
+function FeaturedProject() {
+  const frame = useRef<HTMLDivElement>(null)
+  // The preview window grows into place as it scrolls up the screen.
+  const { scrollYProgress } = useScroll({ target: frame, offset: ["start end", "start 35%"] })
+  const scale = useTransform(scrollYProgress, [0, 1], [0.92, 1])
+  const rotateX = useTransform(scrollYProgress, [0, 1], [14, 0])
 
   return (
-    <section id="experience" className="py-20 bg-gray-900">
-      <div className="container mx-auto px-4 max-w-4xl">
-        <motion.h2
-          className="text-4xl font-bold mb-12 text-center text-white"
-          initial={{ opacity: 0, y: -30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" as const }}
-          viewport={{ once: true }}
-        >
-          My Experience
-        </motion.h2>
+    <Reveal className="ring-gradient rounded-[28px] bg-surface p-5 sm:p-8 md:p-10">
+      <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+        <div>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent-hi ring-1 ring-accent/30">
+              <Sparkles size={12} /> New
+            </span>
+            <span className="font-mono text-xs uppercase tracking-[0.16em] text-dim">{featured.kicker}</span>
+          </div>
+          <h3 className="mt-5 text-3xl font-semibold tracking-[-0.035em] sm:text-5xl">{featured.title}</h3>
+          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted sm:text-base">{featured.summary}</p>
+          <ul className="mt-7 flex flex-wrap gap-2">
+            {featured.stack.map((s) => (
+              <li key={s} className="rounded-full border border-line px-3 py-1 text-xs text-muted">
+                {s}
+              </li>
+            ))}
+          </ul>
+        </div>
 
-        <motion.div
-          variants={containerVariants}
+        <motion.dl
+          variants={stagger(0.1, 0.2)}
           initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          className="flex flex-col gap-8"
+          whileInView="show"
+          viewport={{ once: true, margin: "-10% 0px" }}
+          className="grid content-end gap-px overflow-hidden rounded-2xl border border-line bg-line"
         >
-          {experiences.map((exp) => (
-            <motion.div
-              key={exp.id}
-              variants={itemVariants}
-              className="bg-gray-800 rounded-xl border border-gray-700 p-6 md:p-8"
-            >
-              {/* Header row */}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-5">
-                <div>
-                  <h3 className="text-xl font-bold text-blue-400">{exp.role}</h3>
-                  <p className="text-gray-400 text-sm mt-0.5">{exp.company}</p>
-                </div>
-                <span className="text-gray-500 text-sm font-medium shrink-0">{exp.period}</span>
-              </div>
-
-              {/* Divider */}
-              <div className="border-t border-gray-700 mb-5" />
-
-              {/* Bullets */}
-              <ul className="flex flex-col gap-3">
-                {exp.bullets.map((bullet, i) => (
-                  <li key={i} className="flex gap-3 text-gray-300 text-sm leading-relaxed">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-400" />
-                    {bullet}
-                  </li>
-                ))}
-              </ul>
+          {featured.points.map((p) => (
+            <motion.div key={p.label} variants={rise} className="flex items-baseline gap-5 bg-surface px-5 py-5">
+              <dt className="w-28 shrink-0 whitespace-nowrap font-mono text-3xl font-semibold tracking-tight text-ink">{p.value}</dt>
+              <dd className="text-sm leading-snug text-muted">{p.label}</dd>
             </motion.div>
           ))}
-        </motion.div>
+        </motion.dl>
       </div>
-    </section>
-  )
-}
 
-// ─── Portfolio Section ─────────────────────────────────────────────────────────
-
-const Portfolio = () => {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.12,
-        delayChildren: 0.2,
-        duration: 0.6,
-        ease: "easeOut" as const,
-      },
-    },
-  }
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 40, scale: 0.95 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        type: "spring" as const,
-        stiffness: 100,
-        damping: 25,
-        duration: 0.8,
-      },
-    },
-  }
-
-  return (
-    <section id="portfolio" className="py-20 bg-gray-900">
-      <div className="container mx-auto px-4">
-        <motion.h2
-          className="text-4xl font-bold mb-12 text-center text-white"
-          initial={{ opacity: 0, y: -30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" as const }}
-          viewport={{ once: true }}
-        >
-          My Portfolio
-        </motion.h2>
+      {/* the live simulation, framed like an app window */}
+      <div className="mt-10 [perspective:1600px]">
         <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+          ref={frame}
+          style={{ scale, rotateX }}
+          className="relative origin-top overflow-hidden rounded-2xl border border-white/10 bg-[#060e1c] shadow-[0_40px_120px_-30px_rgb(43_143_219/0.45)]"
         >
-          {projects.map((project) => {
-            // Cards with a liveUrl are fully clickable; others are not.
-            const CardWrapper = project.liveUrl
-              ? ({ children }: { children: React.ReactNode }) => (
-                  <a
-                    href={project.liveUrl!}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block"
-                    aria-label={`Visit ${project.title}`}
-                  >
-                    {children}
-                  </a>
-                )
-              : ({ children }: { children: React.ReactNode }) => <>{children}</>
-
-            return (
-              <CardWrapper key={project.id}>
-                <motion.div
-                  variants={itemVariants}
-                  whileHover={{
-                    y: -5,
-                    boxShadow: "0 0 45px 9px rgba(255, 255, 255, 0.15)",
-                    transition: { duration: 0.4, ease: "easeOut" },
-                  }}
-                  whileTap={{ scale: 0.98, transition: { duration: 0.1 } }}
-                  className="group bg-gray-800 rounded-xl overflow-hidden border border-gray-700 hover:border-gray-600 transition-all duration-400 ease-out relative cursor-pointer will-change-transform h-full"
-                >
-                  <div className="relative overflow-hidden">
-                    <motion.div whileHover={{ scale: 1.0 }} transition={{ duration: 0.6, ease: "easeOut" as const }}>
-                      <img
-                        src={project.image || "/placeholder.svg"}
-                        alt={project.title}
-                        width={400}
-                        height={300}
-                        className="w-full h-48 object-cover transition-transform duration-500 hover:scale-100"
-                      />
-                    </motion.div>
-                  </div>
-                  <div className="p-6 pb-16">
-                    {/* Title row with live indicator */}
-                    <div className="flex items-center gap-2 mb-3">
-                      <motion.h3
-                        className="text-xl font-bold text-blue-400"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.2, duration: 0.5 }}
-                      >
-                        {project.title}
-                      </motion.h3>
-                      {project.liveUrl && (
-                        <ExternalLink size={14} className="text-blue-400 opacity-60 group-hover:opacity-100 transition-opacity duration-200" />
-                      )}
-                    </div>
-
-                    <motion.p
-                      className="text-gray-300 mb-4 text-sm leading-relaxed"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: 0.3, duration: 0.5 }}
-                    >
-                      {project.description}
-                    </motion.p>
-
-                    {/* Skills */}
-                    <motion.div
-                      className="flex flex-wrap gap-2 mb-4"
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.4, duration: 0.5 }}
-                    >
-                      {project.skills.map((skill, index) => (
-                        <motion.span
-                          key={index}
-                          className="px-3 py-1 bg-gray-700 text-gray-300 text-xs font-medium rounded-full hover:bg-gray-600 transition-all duration-300 ease-out"
-                          initial={{ opacity: 0, scale: 0.8 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: 0.1 + index * 0.05, duration: 0.3 }}
-                          whileHover={{
-                            scale: 1.0,
-                            backgroundColor: "rgb(75, 85, 99)",
-                            transition: { duration: 0.2 },
-                          }}
-                        >
-                          {skill}
-                        </motion.span>
-                      ))}
-                    </motion.div>
-
-                    <motion.div
-                      className="border-t border-gray-700"
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ delay: 0.6, duration: 0.4 }}
-                      style={{ originX: 0 }}
-                    />
-                  </div>
-
-                  {project.codeUrl && (
-                    <motion.a
-                      href={project.codeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      // Stop the click from also triggering the card's liveUrl wrapper
-                      onClick={(e) => e.stopPropagation()}
-                      whileHover={{
-                        scale: 1.0,
-                        backgroundColor: "rgb(75, 85, 99)",
-                        transition: { duration: 0.3, ease: "easeOut" },
-                      }}
-                      whileTap={{ scale: 1.0, transition: { duration: 0.1 } }}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.2, duration: 0.5 }}
-                      className="absolute bottom-3 left-3 flex items-center gap-2 bg-gray-700 text-gray-300 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ease-out"
-                    >
-                      <Code size={16} />
-                      Code
-                    </motion.a>
-                  )}
-                </motion.div>
-              </CardWrapper>
-            )
-          })}
+          <div className="flex items-center gap-3 border-b border-white/[0.07] bg-white/[0.02] px-4 py-3">
+            <span className="flex gap-1.5" aria-hidden="true">
+              <i className="h-2.5 w-2.5 rounded-full bg-white/15" />
+              <i className="h-2.5 w-2.5 rounded-full bg-white/15" />
+              <i className="h-2.5 w-2.5 rounded-full bg-white/15" />
+            </span>
+            <span className="truncate font-mono text-[11px] text-dim">Tools → PO Folder Splitter → Watch a preview</span>
+            <span className="ml-auto hidden items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-live sm:flex">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live" /> Live simulation
+            </span>
+          </div>
+          <div className="p-3 sm:p-5">
+            <PoPreview />
+          </div>
         </motion.div>
+        <p className="mt-4 text-center text-xs text-dim">
+          This replays the tool's built-in preview. Customer, PO and folder names are made up.
+        </p>
       </div>
-    </section>
+    </Reveal>
   )
 }
 
-// ─── Combined Export ───────────────────────────────────────────────────────────
+// ─── Project grid ──────────────────────────────────────────────────────────────
 
-const PortfolioPage = () => (
-  <>
-    <Experience />
-    <Portfolio />
-  </>
+function ProjectCard({ project, wide }: { project: Project; wide?: boolean }) {
+  return (
+    <motion.article
+      variants={rise}
+      onPointerMove={trackSpotlight}
+      className={`spotlight group flex flex-col overflow-hidden rounded-3xl border border-line bg-surface transition-colors duration-500 hover:border-line-strong ${
+        wide ? "md:col-span-2 lg:grid lg:grid-cols-[1.4fr_1fr]" : ""
+      }`}
+    >
+      <div className={`relative overflow-hidden bg-surface-2 ${wide ? "aspect-[16/9] lg:aspect-auto lg:min-h-[340px]" : "aspect-[16/10]"}`}>
+        <img
+          src={project.image}
+          alt={`${project.title} screenshot`}
+          loading="lazy"
+          className={`absolute inset-0 h-full w-full transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05] ${
+            project.contain ? "object-contain p-14" : "object-cover object-top"
+          }`}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-surface/60 via-transparent to-transparent" aria-hidden="true" />
+      </div>
+
+      <div className="flex flex-1 flex-col p-6 sm:p-7">
+        <h3 className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">{project.title}</h3>
+        <p className="mt-3 text-[15px] leading-relaxed text-muted">{project.description}</p>
+        <ul className="mt-5 flex flex-wrap gap-1.5">
+          {project.stack.map((s) => (
+            <li key={s} className="rounded-full bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-muted">
+              {s}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto flex items-center gap-2 pt-6">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group/btn inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-medium text-bg transition-transform duration-300 active:scale-95"
+            >
+              Visit site
+              <ArrowUpRight size={15} className="transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+            </a>
+          )}
+          {project.codeUrl && (
+            <a
+              href={project.codeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2 text-sm font-medium text-ink transition-colors duration-300 hover:bg-white/5"
+            >
+              <GitHubIcon size={15} />
+              Code
+            </a>
+          )}
+        </div>
+      </div>
+    </motion.article>
+  )
+}
+
+const Portfolio = () => (
+  <section id="work" className="relative px-6 py-28 md:py-36">
+    <div className="mx-auto max-w-6xl">
+      <SectionHeading index="01" eyebrow="Selected work" title={<>Things I've <span className="font-serif font-normal italic text-accent-hi">shipped</span></>}>
+        From an AI document pipeline used on a shop floor to full-stack apps built to learn the craft.
+      </SectionHeading>
+
+      <FeaturedProject />
+
+      <motion.div
+        variants={stagger(0.08)}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+        transition={{ ease: EASE }}
+        className="mt-6 grid gap-6 md:grid-cols-2"
+      >
+        {projects.map((p, i) => (
+          <ProjectCard key={p.title} project={p} wide={i === 0} />
+        ))}
+      </motion.div>
+    </div>
+  </section>
 )
 
-export default PortfolioPage
+export default Portfolio

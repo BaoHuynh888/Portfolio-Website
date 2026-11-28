@@ -1,248 +1,166 @@
-"use client"
-
-import { useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { useEffect, useState } from "react"
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion"
 import { Menu, X } from "lucide-react"
+import { nav, profile } from "../data/content"
+import { EASE } from "./ui/motion-tokens"
+
+/** Which section is currently under the middle of the viewport. */
+function useActiveSection(ids: string[]) {
+  const [active, setActive] = useState<string | null>(null)
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id)
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    )
+    ids.forEach((id) => {
+      const el = document.getElementById(id)
+      if (el) io.observe(el)
+    })
+    const top = () => {
+      if (window.scrollY < 200) setActive(null)
+    }
+    window.addEventListener("scroll", top, { passive: true })
+    return () => {
+      io.disconnect()
+      window.removeEventListener("scroll", top)
+    }
+  }, [ids])
+  return active
+}
+
+const ids = nav.map((n) => n.id)
 
 const Header = () => {
-  const [isOpen, setIsOpen] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const active = useActiveSection(ids)
+  const { scrollY, scrollYProgress } = useScroll()
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24))
 
-  const menuVariants = {
-    closed: {
-      opacity: 0,
-      y: -20,
-      scale: 0.95,
-      transition: {
-        duration: 0.3,
-        ease: "easeIn" as const,
-      },
-    },
-    open: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        staggerChildren: 0.08,
-        delayChildren: 0.1,
-        duration: 0.4,
-        ease: "easeOut" as const,
-      },
-    },
-  }
-
-  const menuItemVariants = {
-    closed: {
-      opacity: 0,
-      y: -15,
-      x: -10,
-      transition: {
-        duration: 0.2,
-        ease: "easeIn" as const,
-      },
-    },
-    open: {
-      opacity: 1,
-      y: 0,
-      x: 0,
-      transition: {
-        duration: 0.4,
-        ease: "easeOut" as const,
-      },
-    },
-  }
-
-  const logoVariants = {
-    hidden: { opacity: 0, x: -30, scale: 0.8 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      scale: 1,
-      transition: {
-        duration: 0.8,
-        ease: "easeOut" as const,
-        type: "spring" as const,
-        stiffness: 100,
-        damping: 20,
-      },
-    },
-  }
-
-  const navItemVariants = {
-    hidden: { opacity: 0, y: -20, scale: 0.9 },
-    visible: (i: number) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        delay: 0.1 + i * 0.1,
-        duration: 0.6,
-        ease: "easeOut" as const,
-        type: "spring" as const,
-        stiffness: 120,
-        damping: 25,
-      },
-    }),
-  }
-
-  const mobileToggleVariants = {
-    hidden: { opacity: 0, rotate: -90, scale: 0.8 },
-    visible: {
-      opacity: 1,
-      rotate: 0,
-      scale: 1,
-      transition: {
-        delay: 0.5,
-        duration: 0.5,
-        ease: "easeOut" as const,
-      },
-    },
-  }
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : ""
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [open])
 
   return (
-    <motion.header
-      className="fixed w-full bg-[#0d0d0d] bg-opacity-90 backdrop-blur-sm z-50 border-gray-800"
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{
-        duration: 0.8,
-        ease: "easeOut" as const,
-        type: "spring" as const,
-        stiffness: 100,
-        damping: 20,
-      }}
-    >
-    <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-        <motion.h1
-          variants={logoVariants}
-          initial="hidden"
-          animate="visible"
-          whileHover={{
-            scale: 1.05,
-            color: "#7c7c7cff",
-            transition: { duration: 0.3, ease: "easeOut" },
-          }}
-          className="text-2xl font-bold text-white cursor-pointer transition-colors duration-300"
+    <>
+      {/* reading progress */}
+      <motion.div
+        className="fixed inset-x-0 top-0 z-[70] h-[2px] origin-left bg-gradient-to-r from-accent via-accent-hi to-live"
+        style={{ scaleX: progress }}
+      />
+
+      <motion.header
+        className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4"
+        initial={{ y: -40, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.9, ease: EASE, delay: 0.2 }}
+      >
+        <div
+          className={`flex w-full max-w-5xl items-center justify-between rounded-full border px-2 py-2 transition-all duration-500 ${
+            scrolled ? "border-line bg-bg/70 shadow-[0_8px_30px_rgb(0_0_0/0.35)] backdrop-blur-xl" : "border-transparent bg-transparent"
+          }`}
         >
-          {/* Bao Huynh */}
-        </motion.h1>
+          <a href="#top" className="group flex items-center gap-2.5 rounded-full pl-2 pr-3 py-1.5" aria-label="Back to top">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-bg text-[13px] font-bold tracking-tight transition-transform duration-500 group-hover:rotate-[-8deg]">
+              BH
+            </span>
+            <span className="hidden sm:block text-sm font-medium text-ink">{profile.name}</span>
+          </a>
 
-        <nav className="hidden md:flex space-x-8">
-          {["Home", "Portfolio", "About", "Contact"].map((item, index) => (
-            <motion.a
-              key={item}
-              href={`#${item.toLowerCase()}`}
-              custom={index}
-              variants={navItemVariants}
-              initial="hidden"
-              animate="visible"
-              whileHover={{
-                scale: 1.1,
-                y: -1,
-                color: "#7c7c7cff",
-                transition: { duration: 0.2, ease: "easeOut" },
-              }}
-              whileTap={{
-                scale: 0.95,
-                transition: { duration: 0.1 },
-              }}
-              className="text-gray-400 hover:text-gray transition-colors transition-all duration-200 ease-out relative will-change-transform"
+          <nav className="hidden md:flex items-center gap-1" aria-label="Main">
+            {nav.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={`relative isolate rounded-full px-4 py-2 text-sm transition-colors duration-300 ${
+                  active === item.id ? "text-ink" : "text-muted hover:text-ink"
+                }`}
+              >
+                {active === item.id && (
+                  <motion.span
+                    layoutId="nav-pill"
+                    className="absolute inset-0 -z-10 rounded-full bg-white/[0.07] ring-1 ring-white/10"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <a
+              href="#contact"
+              className="hidden md:inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-medium text-bg transition-transform duration-300 hover:scale-[1.04] active:scale-95"
             >
-              {item}
-              <motion.div
-                className="absolute -bottom-1 left-0 h-0.5 bg-blue-400"
-                initial={{ scaleX: 0 }}
-                whileHover={{ scaleX: 1 }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-                style={{ originX: 0 }}
-              />
-            </motion.a>
-          ))}
-        </nav>
-
-        <motion.div className="md:hidden" variants={mobileToggleVariants} initial="hidden" animate="visible">
-          <motion.button
-            onClick={() => setIsOpen(!isOpen)}
-            className="text-gray-300 hover:text-white transition-colors duration-300"
-            whileHover={{
-              scale: 1.1,
-              rotate: 5,
-              transition: { duration: 0.2 },
-            }}
-            whileTap={{
-              scale: 0.9,
-              transition: { duration: 0.1 },
-            }}
-          >
-            <AnimatePresence mode="wait">
-              {isOpen ? (
-                <motion.div
-                  key="close"
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-live opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-live" />
+              </span>
+              Let's talk
+            </a>
+            <button
+              type="button"
+              className="md:hidden grid h-10 w-10 place-items-center rounded-full border border-line bg-bg/60 text-ink backdrop-blur"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              aria-label={open ? "Close menu" : "Open menu"}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={open ? "x" : "menu"}
                   initial={{ rotate: -90, opacity: 0 }}
                   animate={{ rotate: 0, opacity: 1 }}
                   exit={{ rotate: 90, opacity: 0 }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  transition={{ duration: 0.25 }}
                 >
-                  <X />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="menu"
-                  initial={{ rotate: 90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: -90, opacity: 0 }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                >
-                  <Menu />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.button>
-        </motion.div>
-      </div>
+                  {open ? <X size={18} /> : <Menu size={18} />}
+                </motion.span>
+              </AnimatePresence>
+            </button>
+          </div>
+        </div>
+      </motion.header>
 
+      {/* mobile menu: full-screen sheet that wipes open from the button, with big staggered links */}
       <AnimatePresence>
-        {isOpen && (
+        {open && (
           <motion.div
-            initial="closed"
-            animate="open"
-            exit="closed"
-            variants={menuVariants}
-            className="md:hidden bg-black border-t border-gray-800 backdrop-blur-sm"
+            className="fixed inset-0 z-40 flex flex-col justify-center bg-bg/95 px-8 backdrop-blur-xl md:hidden"
+            initial={{ clipPath: "circle(0% at calc(100% - 44px) 36px)" }}
+            animate={{ clipPath: "circle(150% at calc(100% - 44px) 36px)" }}
+            exit={{ clipPath: "circle(0% at calc(100% - 44px) 36px)" }}
+            transition={{ duration: 0.7, ease: EASE }}
           >
-            <nav className="flex flex-col items-center py-6 space-y-4">
-              {["Home", "Portfolio", "About", "Contact"].map((item, index) => (
+            <nav className="flex flex-col gap-2" aria-label="Mobile">
+              {nav.map((item, i) => (
                 <motion.a
-                  key={item}
-                  href={`#${item.toLowerCase()}`}
-                  variants={menuItemVariants}
-                  className="text-gray-300 hover:text-blue-400 py-2 text-lg transition-all duration-300 ease-out relative"
-                  onClick={() => setIsOpen(false)}
-                  whileHover={{
-                    scale: 1.05,
-                    x: 5,
-                    color: "#60a5fa",
-                    transition: { duration: 0.3, ease: "easeOut" },
-                  }}
-                  whileTap={{
-                    scale: 0.95,
-                    transition: { duration: 0.1 },
-                  }}
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={() => setOpen(false)}
+                  className="flex items-baseline gap-4 py-2 text-5xl font-semibold tracking-[-0.04em] text-ink"
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 10 }}
+                  transition={{ duration: 0.6, ease: EASE, delay: 0.15 + i * 0.06 }}
                 >
-                  {item}
-                  <motion.div
-                    className="absolute -bottom-1 left-1/2 h-0.5 bg-blue-400"
-                    initial={{ scaleX: 0 }}
-                    whileHover={{ scaleX: 1 }}
-                    transition={{ duration: 0.3, ease: "easeOut" }}
-                    style={{ originX: 0.5, width: "80%" }}
-                  />
+                  <span className="font-mono text-xs text-dim">0{i + 1}</span>
+                  {item.label}
                 </motion.a>
               ))}
             </nav>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </>
   )
 }
 

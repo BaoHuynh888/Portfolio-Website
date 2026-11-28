@@ -1,55 +1,121 @@
-"use client"
-
-import { motion } from "framer-motion"
-import SocialLinks from "./socialLinks.tsx"
+import { useRef } from "react"
+import { motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion"
+import { ArrowDown, ArrowUpRight, FileText } from "lucide-react"
+import { profile } from "../data/content"
+import { WordReveal } from "./ui/motion"
+import { EASE } from "./ui/motion-tokens"
+import SocialLinks from "./socialLinks"
 
 const Hero = () => {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.3,
-        delayChildren: 0.2,
-      },
-    },
-  }
+  const ref = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] })
+  // Content drifts up and fades as the hero scrolls away; the glow sinks slower (parallax).
+  const y = useTransform(scrollYProgress, [0, 1], [0, -120])
+  const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0])
+  const glowY = useTransform(scrollYProgress, [0, 1], [0, 160])
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring" as const,
-        stiffness: 100,
-      },
-    },
-  }
+  // A soft light that trails the cursor.
+  const mx = useSpring(useMotionValue(50), { stiffness: 60, damping: 20 })
+  const my = useSpring(useMotionValue(35), { stiffness: 60, damping: 20 })
+  const light = useMotionTemplate`radial-gradient(600px circle at ${mx}% ${my}%, rgb(91 155 255 / 0.14), transparent 65%)`
 
   return (
-    <section id="home" className="h-[97vh] flex items-center justify-center bg-[#141414]">
-      <motion.div className="text-center" variants={containerVariants} initial="hidden" animate="visible">
-        <motion.h1 variants={itemVariants} className="text-6xl font-bold mb-4">
-          Bao Huynh
-        </motion.h1>
-        <motion.p variants={itemVariants} className="text-xl text-gray-400 mb-1">
-          Software Engineer
+    <section
+      id="top"
+      ref={ref}
+      className="relative flex min-h-[100svh] items-center overflow-hidden"
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect()
+        mx.set(((e.clientX - r.left) / r.width) * 100)
+        my.set(((e.clientY - r.top) / r.height) * 100)
+      }}
+    >
+      {/* backdrop */}
+      <div className="absolute inset-0 grid-bg" aria-hidden="true" />
+      <motion.div className="absolute inset-0" style={{ background: light }} aria-hidden="true" />
+      <motion.div
+        aria-hidden="true"
+        style={{ y: glowY }}
+        className="pointer-events-none absolute left-1/2 top-[58%] h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(91_155_255/0.22),transparent)] blur-2xl"
+      />
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg" aria-hidden="true" />
+
+      <motion.div style={{ y, opacity }} className="relative mx-auto w-full max-w-6xl px-6 pt-28 pb-20">
+        <motion.a
+          href="#contact"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: EASE, delay: 0.3 }}
+          className="group inline-flex items-center gap-2.5 rounded-full border border-line bg-white/[0.03] py-1.5 pl-2 pr-3.5 text-[13px] text-muted backdrop-blur transition-colors hover:border-line-strong hover:text-ink"
+        >
+          <span className="flex items-center gap-1.5 rounded-full bg-live/10 px-2 py-0.5 text-[11px] font-medium text-live">
+            <span className="h-1.5 w-1.5 rounded-full bg-live" />
+            Available
+          </span>
+          Software engineer · {profile.location}
+          <ArrowUpRight size={14} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </motion.a>
+
+        <h1 className="mt-8 max-w-5xl text-[clamp(2.75rem,8.5vw,7.25rem)] font-semibold leading-[0.95] tracking-[-0.055em]">
+          <WordReveal text="I build software" delay={0.45} />
+          <br />
+          <span className="font-serif font-normal italic tracking-[-0.02em] text-accent-hi">
+            <WordReveal text="that does the work." delay={0.65} />
+          </span>
+        </h1>
+
+        <motion.p
+          initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ duration: 1, ease: EASE, delay: 1.05 }}
+          className="mt-8 max-w-xl text-lg leading-relaxed text-muted"
+        >
+          I'm {profile.name}, a full-stack engineer with a CS & Business degree from UC Riverside. Lately I've been building
+          AI tools that turn stacks of scanned paperwork into neatly filed folders.
         </motion.p>
-        <motion.p variants={itemVariants} className="text-xl text-gray-400 mb-8">
-          Computer Science w/ Business Applications
-        </motion.p>
-        <motion.div variants={itemVariants}>
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, ease: EASE, delay: 1.2 }}
+          className="mt-10 flex flex-wrap items-center gap-3"
+        >
           <a
-            href="#portfolio"
-            className="bg-[#2a5c9c] text-white px-8 py-3 rounded-full text-lg font-semibold hover:bg-[#1b3e6c] transition duration-300 inline-block mb-8"
+            href="#work"
+            className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-bg transition-all duration-300 hover:gap-3 hover:shadow-[0_0_40px_rgb(91_155_255/0.35)] active:scale-95"
           >
-            View My Work
+            See my work
+            <ArrowDown size={16} className="transition-transform duration-300 group-hover:translate-y-0.5" />
           </a>
+          <a
+            href={profile.resume}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-line-strong px-6 py-3 text-[15px] font-medium text-ink transition-colors duration-300 hover:bg-white/5"
+          >
+            <FileText size={16} />
+            Résumé
+          </a>
+          <SocialLinks className="ml-1" />
         </motion.div>
-        <motion.div variants={itemVariants}>
-          <SocialLinks className="justify-center" />
-        </motion.div>
+      </motion.div>
+
+      {/* scroll cue */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.8, duration: 1 }}
+        className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 md:flex"
+        aria-hidden="true"
+      >
+        <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-dim">Scroll</span>
+        <span className="relative h-10 w-px overflow-hidden bg-line">
+          <motion.span
+            className="absolute inset-x-0 top-0 h-4 bg-ink"
+            animate={{ y: [-16, 40] }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </span>
       </motion.div>
     </section>
   )
