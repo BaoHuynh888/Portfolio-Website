@@ -104,7 +104,7 @@ const Hero = () => {
             className="inline-flex items-center gap-2 rounded-full border border-line-strong px-6 py-3 text-[15px] font-medium text-ink transition-colors duration-300 hover:bg-white/5"
           >
             <FileText size={16} />
-            Résumé
+            Resume
           </a>
           <SocialLinks className="ml-1" />
         </motion.div>

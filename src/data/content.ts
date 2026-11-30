@@ -110,12 +110,12 @@ export const experience = [
     company: "Vinaco Precision Machining · Chatsworth, CA",
     period: "Mar 2026 — Present",
     bullets: [
-      "Architected RouteWise, a full-stack web app (Express, PostgreSQL, JWT) that puts process travelers for 100+ aircraft components on one searchable screen, built on JobBOSS routing data.",
+      "Architected RouteWise, a full-stack web app (Express, PostgreSQL, JWT) that puts process travelers for 100+ aircraft components on one searchable screen, built on JobBOSS routing data, used daily by all 5 technicians and leads.",
       "Built an unattended pipeline that uses the Gemini API to split scanned paperwork stacks into per-document PDFs and file them in a PO-organized Google Shared Drive, eliminating ~15 hrs/week of manual sorting, with a review queue for low-confidence splits.",
-      "Built lot-level cert traceability on a Kanban job board, linking material, process and hardware certs to each part to speed Certificate of Conformance (CofC) preparation.",
-      "Designed an interactive cycle-time calculator with toggleable, drag-to-reorder process steps, cutting job-time estimates from 10 minutes of manual math to 10 seconds.",
+      "Built lot-level cert traceability on a Kanban job board, linking material, process and hardware certs to each part to speed Certificate of Conformance (CofC) preparation, a task technicians spend ~20 minutes on.",
+      "Designed an interactive cycle-time calculator with toggleable, drag-to-reorder process steps, cutting job-time estimates from ~5 minutes of manual math to ~4 seconds.",
       "Implemented role-based access control (RBAC) with JWT and protected Express REST routes, so operators, leads and quality each see only their own views and actions.",
-      "Led production of precision aerospace housings and motor shafts to ±0.001\" tolerances in an AS9100 environment, giving the software its shop-floor requirements.",
+      "Led production of precision aerospace housings and motor shafts to ±0.001\" tolerances in an AS9100 environment, which shaped RouteWise's traveler and cert workflows.",
     ],
   },
 ]

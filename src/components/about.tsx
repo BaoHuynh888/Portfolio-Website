@@ -90,7 +90,7 @@ const About = () => {
                 className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-bg transition-all duration-300 hover:shadow-[0_0_40px_rgb(91_155_255/0.35)] active:scale-95"
               >
                 <Download size={16} className="transition-transform duration-300 group-hover:translate-y-0.5" />
-                Download résumé
+                Resume
               </a>
             </Reveal>
           </div>
