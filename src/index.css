@@ -19,6 +19,7 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-hand: "Caveat", "Segoe Print", cursive;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -128,11 +129,48 @@
   .marquee { animation: none; }
 }
 
-/* Glow pulse on the section a case drop sends you to. --flash is the drop's rarity colour. */
+/* The section a case drop sends you to gets a plain outline in the drop's colour (--flash),
+   which snaps in and then lets go slowly. No glow. */
 @keyframes case-flash {
-  0%, 100% { box-shadow: 0 0 0 0 transparent; }
-  25%, 60% { box-shadow: 0 0 0 2px var(--flash), 0 0 60px -6px var(--flash); }
+  0% { outline-color: transparent; outline-offset: 14px; }
+  12% { outline-color: var(--flash); outline-offset: 6px; }
+  70% { outline-color: var(--flash); outline-offset: 6px; }
+  100% { outline-color: transparent; outline-offset: 6px; }
 }
 .case-flash {
-  animation: case-flash 2.2s var(--ease-out-expo);
+  outline: 2px solid transparent;
+  animation: case-flash 2.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* The case icon on the hero button gives a little rattle on hover. */
+@keyframes case-rattle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-14deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-6deg); }
+  80% { transform: rotate(3deg); }
+}
+
+/* Handwritten "you landed here" note pinned above that section. */
+.case-note {
+  position: absolute;
+  z-index: 30;
+  pointer-events: none;
+  font-family: var(--font-hand);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transform: rotate(-4deg) translateY(6px);
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.case-note.is-in {
+  opacity: 1;
+  transform: rotate(-4deg) translateY(0);
+}
+.case-note svg {
+  display: inline-block;
+  margin-left: 4px;
+  vertical-align: -14px;
 }

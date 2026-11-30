@@ -92,9 +92,9 @@ const Hero = () => {
               setCaseOpen(true)
             }}
             aria-haspopup="dialog"
-            className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-bg transition-all duration-300 hover:gap-3 hover:shadow-[0_0_40px_rgb(245_197_66/0.4)] active:scale-95"
+            className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-bg transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-px"
           >
-            <Package size={16} className="transition-transform duration-500 group-hover:-rotate-12" />
+            <Package size={16} className="origin-bottom group-hover:animate-[case-rattle_.5s_ease-in-out]" />
             Work and Project Cases
           </button>
           <a

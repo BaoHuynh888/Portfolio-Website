@@ -1,13 +1,13 @@
 import { experience, featured, projectAnchor, projects, type Project } from "../../data/content"
 
-export type TierKey = "blue" | "purple" | "pink" | "red"
+export type TierKey = "green" | "blue" | "purple" | "gold"
 
-/** Rarity tiers, coloured like a weapon-case drop. `weight` sets how often each shows up on the reel. */
+/** Rarity tiers, from most to least common. `weight` sets how often each shows up on the reel. */
 export const TIERS: Record<TierKey, { label: string; color: string; weight: number }> = {
-  blue: { label: "Side Project", color: "#4b69ff", weight: 5 },
-  purple: { label: "Full-Stack Build", color: "#8847ff", weight: 3.5 },
-  pink: { label: "Production Tool", color: "#d32ce6", weight: 2.5 },
-  red: { label: "Flagship", color: "#eb4b4b", weight: 1.8 },
+  green: { label: "Uncommon", color: "#5fb85a", weight: 6 },
+  blue: { label: "Rare", color: "#4b69ff", weight: 4.5 },
+  purple: { label: "Epic", color: "#8847ff", weight: 3 },
+  gold: { label: "Legendary", color: "#e4ae39", weight: 1.5 },
 }
 
 export type CaseItem = {
@@ -22,17 +22,28 @@ export type CaseItem = {
   fit?: Project["fit"]
   /** drawn instead of an image */
   glyph?: "splitter" | "route"
+  /** a short handwritten aside shown when this item lands */
+  note: string
 }
 
 const projectTier: Record<string, TierKey> = {
   Talkify: "purple",
   "Airbnb Clone": "purple",
-  "Reddit Crawler": "purple",
+  "Reddit Crawler": "green",
   Keynetic: "blue",
   "Portfolio 2023": "blue",
 }
 
 const job = experience[0]
+
+/** Handwritten asides, keyed by project title. Rewrite these in your own words. */
+const projectNotes: Record<string, string> = {
+  Talkify: "live presence + chat over Socket.io",
+  "Airbnb Clone": "cut Maps API calls by 20%",
+  "Reddit Crawler": "search got 90% faster",
+  Keynetic: "a keyboard shop, end to end",
+  "Portfolio 2023": "my very first portfolio",
+}
 
 export const caseItems: CaseItem[] = [
   {
@@ -40,18 +51,20 @@ export const caseItems: CaseItem[] = [
     title: featured.title,
     kicker: featured.kicker,
     description: featured.summary,
-    tier: "red",
+    tier: "purple",
     target: "featured-project",
     glyph: "splitter",
+    note: "saves the office ~15 hrs a week",
   },
   {
     id: "routewise",
     title: "RouteWise",
     kicker: job.company.split(" · ")[0],
     description: job.bullets[0],
-    tier: "pink",
-    target: "experience",
+    tier: "gold",
+    target: "current-job",
     glyph: "route",
+    note: "100+ aircraft parts, one screen",
   },
   ...projects.map((p) => ({
     id: projectAnchor(p.title),
@@ -62,8 +75,15 @@ export const caseItems: CaseItem[] = [
     target: projectAnchor(p.title),
     image: p.image,
     fit: p.fit,
+    note: projectNotes[p.title] ?? "",
   })),
 ]
+
+/** Chance of each item being the drop, as a percentage. */
+export function dropOdds(item: CaseItem, items: CaseItem[] = caseItems) {
+  const total = items.reduce((s, it) => s + TIERS[it.tier].weight, 0)
+  return (TIERS[item.tier].weight / total) * 100
+}
 
 /** Pick one item, rarer tiers less often. */
 export function pickWeighted(items: CaseItem[]): CaseItem {

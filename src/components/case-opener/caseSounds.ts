@@ -74,15 +74,30 @@ export class CaseAudio {
     o.stop(t + len + 0.05)
   }
 
-  /** The item-passing tick. Ticks closer than 22 ms are dropped, as the real thing blurs at top speed. */
-  tick() {
+  /**
+   * The item-passing tick. `speed` is 0 (crawling) to 1 (full speed): fast ticks are short and bright,
+   * slow ones land heavier and a little lower, like a pointer dragging over the last few pegs.
+   * Ticks closer than 22 ms are dropped, as the real thing blurs at top speed.
+   */
+  tick(speed = 1) {
     const a = this.ready()
     if (!a) return
     if (a.t - this.lastTick < 0.022) return
     this.lastTick = a.t
     const { c, out, t } = a
-    this.click(c, out, t, 3400 + Math.random() * 500, 0.55, 0.025)
-    this.tone(c, out, t, "triangle", 1900, 900, 0.12, 0.028)
+    const slow = 1 - Math.min(1, Math.max(0, speed))
+    const jitter = 0.94 + Math.random() * 0.12 // no two clicks quite the same
+    this.click(c, out, t, (3600 - slow * 1300) * jitter, 0.42 + slow * 0.28, 0.022 + slow * 0.02)
+    this.tone(c, out, t, "triangle", (1900 - slow * 700) * jitter, 800 - slow * 250, 0.09 + slow * 0.08, 0.026 + slow * 0.02)
+  }
+
+  /** A small wooden clack as the reel settles into place. */
+  settle() {
+    const a = this.ready()
+    if (!a) return
+    const { c, out, t } = a
+    this.click(c, out, t, 1500, 0.35, 0.05)
+    this.tone(c, out, t, "sine", 240, 120, 0.18, 0.09)
   }
 
   /** Latch clacks and a low thunk as the case opens. */
@@ -113,10 +128,10 @@ export class CaseAudio {
     if (!a) return
     const { c, out, t } = a
     const chords: Record<TierKey, number[]> = {
-      blue: [523.25, 659.25],
-      purple: [523.25, 659.25, 783.99],
-      pink: [523.25, 659.25, 783.99, 1046.5],
-      red: [392, 523.25, 659.25, 783.99, 1046.5, 1318.5],
+      green: [523.25, 659.25],
+      blue: [523.25, 659.25, 783.99],
+      purple: [523.25, 659.25, 783.99, 1046.5],
+      gold: [392, 523.25, 659.25, 783.99, 1046.5, 1318.5],
     }
     const notes = chords[tier]
     notes.forEach((f, i) => {
@@ -125,7 +140,7 @@ export class CaseAudio {
       this.tone(c, out, at, "triangle", f * 2, f * 2, 0.04, 0.6)
     })
     // sparkle on top for the rare ones
-    if (tier === "pink" || tier === "red") {
+    if (tier === "purple" || tier === "gold") {
       for (let i = 0; i < 6; i++) this.tone(c, out, t + 0.3 + i * 0.06, "sine", 2093 + i * 220, 2093 + i * 220, 0.035, 0.25)
     }
     this.tone(c, out, t, "sine", 110, 70, 0.35, 0.4)

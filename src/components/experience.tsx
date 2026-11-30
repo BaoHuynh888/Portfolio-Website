@@ -33,7 +33,7 @@ const Experience = () => {
           />
 
           {entries.map((e) => (
-            <li key={e.role} className="relative pb-16 pl-8 last:pb-0 md:pl-12">
+            <li key={e.role} id={e.current ? "current-job" : undefined} className="relative rounded-2xl pb-16 pl-8 last:pb-0 md:pl-12">
               <span
                 className={`absolute -left-[5px] top-2 h-[11px] w-[11px] rounded-full border-2 border-bg ${e.current ? "bg-live shadow-[0_0_0_4px_rgb(76_195_138/0.18)]" : "bg-accent"}`}
                 aria-hidden="true"
