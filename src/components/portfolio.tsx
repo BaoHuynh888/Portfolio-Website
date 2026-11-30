@@ -1,7 +1,7 @@
 import { useRef } from "react"
 import { motion, useScroll, useTransform } from "framer-motion"
 import { ArrowUpRight, Sparkles } from "lucide-react"
-import { featured, projects, type Project } from "../data/content"
+import { featured, projectAnchor, projects, type Project } from "../data/content"
 import PoPreview from "./po-preview/PoPreview"
 import { GitHubIcon } from "./ui/icons"
 import { Reveal, SectionHeading } from "./ui/motion"
@@ -17,7 +17,7 @@ function FeaturedProject() {
   const rotateX = useTransform(scrollYProgress, [0, 1], [14, 0])
 
   return (
-    <Reveal className="ring-gradient rounded-[28px] bg-surface p-5 sm:p-8 md:p-10">
+    <Reveal id="featured-project" className="ring-gradient rounded-[28px] bg-surface p-5 sm:p-8 md:p-10">
       <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
         <div>
           <div className="flex flex-wrap items-center gap-3">
@@ -88,6 +88,7 @@ function FeaturedProject() {
 function ProjectCard({ project, wide }: { project: Project; wide?: boolean }) {
   return (
     <motion.article
+      id={projectAnchor(project.title)}
       variants={rise}
       onPointerMove={trackSpotlight}
       className={`spotlight group flex flex-col overflow-hidden rounded-3xl border border-line bg-surface transition-colors duration-500 hover:border-line-strong ${

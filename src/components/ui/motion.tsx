@@ -9,17 +9,20 @@ export function Reveal({
   delay = 0,
   y = 24,
   className,
+  id,
   as = "div",
 }: {
   children: ReactNode
   delay?: number
   y?: number
   className?: string
+  id?: string
   as?: "div" | "li" | "section" | "article"
 }) {
   const M = motion[as]
   return (
     <M
+      id={id}
       className={className}
       initial={{ opacity: 0, y, filter: "blur(8px)" }}
       whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}

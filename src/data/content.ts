@@ -52,6 +52,10 @@ export type Project = {
   fit?: "contain" | "icon"
 }
 
+/** The page anchor for a project card, e.g. "Airbnb Clone" → "project-airbnb-clone". */
+export const projectAnchor = (title: string) =>
+  "project-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+
 export const projects: Project[] = [
   {
     title: "Talkify",

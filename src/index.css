@@ -127,3 +127,12 @@
 @media (prefers-reduced-motion: reduce) {
   .marquee { animation: none; }
 }
+
+/* Glow pulse on the section a case drop sends you to. --flash is the drop's rarity colour. */
+@keyframes case-flash {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  25%, 60% { box-shadow: 0 0 0 2px var(--flash), 0 0 60px -6px var(--flash); }
+}
+.case-flash {
+  animation: case-flash 2.2s var(--ease-out-expo);
+}

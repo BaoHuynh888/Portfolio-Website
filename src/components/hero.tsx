@@ -1,7 +1,9 @@
-import { useRef } from "react"
-import { motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion"
-import { ArrowDown, ArrowUpRight, FileText } from "lucide-react"
+import { useCallback, useRef, useState } from "react"
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion"
+import { ArrowUpRight, FileText, Package } from "lucide-react"
 import { profile } from "../data/content"
+import CaseOpener from "./case-opener/CaseOpener"
+import { caseAudio } from "./case-opener/caseSounds"
 import { WordReveal } from "./ui/motion"
 import { EASE } from "./ui/motion-tokens"
 import SocialLinks from "./socialLinks"
@@ -18,6 +20,9 @@ const Hero = () => {
   const mx = useSpring(useMotionValue(50), { stiffness: 60, damping: 20 })
   const my = useSpring(useMotionValue(35), { stiffness: 60, damping: 20 })
   const light = useMotionTemplate`radial-gradient(600px circle at ${mx}% ${my}%, rgb(91 155 255 / 0.14), transparent 65%)`
+
+  const [caseOpen, setCaseOpen] = useState(false)
+  const closeCase = useCallback(() => setCaseOpen(false), [])
 
   return (
     <section
@@ -80,13 +85,18 @@ const Hero = () => {
           transition={{ duration: 1, ease: EASE, delay: 1.2 }}
           className="mt-10 flex flex-wrap items-center gap-3"
         >
-          <a
-            href="#work"
-            className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-bg transition-all duration-300 hover:gap-3 hover:shadow-[0_0_40px_rgb(91_155_255/0.35)] active:scale-95"
+          <button
+            type="button"
+            onClick={() => {
+              caseAudio.wake() // inside the click, so the browser lets the case play sound
+              setCaseOpen(true)
+            }}
+            aria-haspopup="dialog"
+            className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-bg transition-all duration-300 hover:gap-3 hover:shadow-[0_0_40px_rgb(245_197_66/0.4)] active:scale-95"
           >
-            See my work
-            <ArrowDown size={16} className="transition-transform duration-300 group-hover:translate-y-0.5" />
-          </a>
+            <Package size={16} className="transition-transform duration-500 group-hover:-rotate-12" />
+            Work and Project Cases
+          </button>
           <a
             href={profile.resume}
             target="_blank"
@@ -117,6 +127,8 @@ const Hero = () => {
           />
         </span>
       </motion.div>
+
+      <AnimatePresence>{caseOpen && <CaseOpener onClose={closeCase} />}</AnimatePresence>
     </section>
   )
 }
